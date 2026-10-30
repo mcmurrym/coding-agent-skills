@@ -28,8 +28,25 @@ Required checks:
      removes the old name for Claude, Codex, Gemini, and OpenCode skill directories.
    - If a new agent platform, destination, generated file, or directory shape is
      introduced, update the sync script in the same change.
+   - If a skill gained or lost a dependency on another skill, update its
+     `requires:` frontmatter so the installer still resolves the right set.
 
-3. Verify local links and repo state.
+3. Declare cross-skill dependencies.
+   - When a skill tells the agent to invoke another skill, list that skill in the
+     caller's `SKILL.md` frontmatter:
+
+     ```yaml
+     requires:
+       - other-skill
+     ```
+
+   - Keep the list to direct dependencies. `sync-skills.sh` resolves the
+     transitive closure, auto-selects requirements, and keeps them installed for
+     as long as something selected needs them.
+   - A `requires:` entry naming a directory that does not exist makes the
+     installer warn, so keep the names exact.
+
+4. Verify local links and repo state.
    - Check that `agent-skills/index.html` links point to existing local files.
    - Run `git status --short` and make sure only intentional skill, catalog, and
      sync-script changes are present.

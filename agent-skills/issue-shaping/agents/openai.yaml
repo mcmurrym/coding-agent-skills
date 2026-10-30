@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Shaping"
+  short_description: "Research and draft a well-scoped issue"
+  default_prompt: "Use $issue-shaping to research this request, check for duplicates, decide single issue versus parent with children, and draft the issue body."

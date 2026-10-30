@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Issue Loop"
+  short_description: "Deliver one issue from branch to merged PR"
+  default_prompt: "Use $autonomous-issue-loop to carry this issue from worktree through implementation, tests, self-review, PR, and merge."

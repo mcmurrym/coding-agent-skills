@@ -711,7 +711,7 @@
           <code>SKILL.md</code>; this page gives the fast map: what exists, when to use it, and where to open the details.
         </p>
         <div class="stats" aria-label="Catalog statistics">
-          <div class="stat"><strong>12</strong><span>documented skills</span></div>
+          <div class="stat"><strong>20</strong><span>documented skills</span></div>
           <div class="stat"><strong>4</strong><span>workflow scripts</span></div>
           <div class="stat"><strong>0</strong><span>processes to run</span></div>
         </div>
@@ -722,7 +722,7 @@
         <span class="line b"></span>
         <span class="line c"></span>
         <span class="line d"></span>
-        <a class="node one" href="#linear-start-work"><b>Start</b><span>Load Linear context and branch.</span></a>
+        <a class="node one" href="#linear-start-work"><b>Start</b><span>Load issue context and branch.</span></a>
         <a class="node two" href="#git-add-commit-push"><b>Ship</b><span>Stage, commit, push, and PR.</span></a>
         <a class="node core" href="#kit-and-kaboodle"><b>End to end</b><span>Issue to verified pull request.</span></a>
         <a class="node three" href="#gh-pr-comment-audit"><b>Review</b><span>Audit unresolved PR comments.</span></a>
@@ -746,6 +746,8 @@
         <div class="filters" aria-label="Filter skills">
           <button class="filter is-active" type="button" data-filter="all">All</button>
           <button class="filter" type="button" data-filter="linear">Linear</button>
+          <button class="filter" type="button" data-filter="jira">Jira</button>
+          <button class="filter" type="button" data-filter="shared">Shared</button>
           <button class="filter" type="button" data-filter="github">GitHub</button>
           <button class="filter" type="button" data-filter="git">Git</button>
           <button class="filter" type="button" data-filter="meta">Meta</button>
@@ -776,10 +778,10 @@
             <h3>Linear Start Work</h3>
             <span class="tag">linear</span>
           </header>
-          <p>Starts and carries coding work from a Linear issue by loading full context, researching the repo, creating a branch, moving the issue forward, and implementing the accepted scope with query and failure-safety preflight.</p>
+          <p>Starts and carries coding work from a Linear issue by loading full context, researching the repo, creating a branch, moving the issue forward, and implementing the accepted scope.</p>
           <ul>
-            <li>Reads parent, child, comment, document, and attachment context.</li>
-            <li>Adds a risk and invariant gate before implementation.</li>
+            <li>Reads parent, child, comment, and attachment context, resolving docs by host.</li>
+            <li>Delegates the risk and invariant gate to Issue Work Preflight.</li>
             <li>Plans production-safe queries, pagination, error handling, and compensation.</li>
             <li>Continues into code changes and validation after a go preflight.</li>
           </ul>
@@ -794,7 +796,7 @@
             <h3>Create Linear Issue</h3>
             <span class="tag">linear</span>
           </header>
-          <p>Turns a rough product, bug, or planning prompt into real Linear issue records after focused repo and backlog research.</p>
+          <p>Turns a rough product, bug, or planning prompt into real Linear issue records, delegating research and structure to Issue Shaping.</p>
           <ul>
             <li>Preserves concrete product constraints and source wording.</li>
             <li>Searches for duplicates before creating new work.</li>
@@ -832,11 +834,150 @@
           <ul>
             <li>Builds a queue across milestones, priority, blockers, and creation date.</li>
             <li>Stops for API keys, OAuth apps, DNS, purchases, or manual setup.</li>
-            <li>Implements, tests, reviews, opens PRs, merges, and marks issues done.</li>
+            <li>Delegates per-issue delivery to Autonomous Issue Loop, then marks issues done.</li>
           </ul>
           <footer>
             <span class="path">linear-project-autopilot/SKILL.md</span>
             <a class="open-link" href="./linear-project-autopilot/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill" id="jira-start-work" data-tags="jira issue branch research start work implement transition ancestor epic">
+          <header>
+            <h3>Jira Start Work</h3>
+            <span class="tag">jira</span>
+          </header>
+          <p>Starts and carries coding work from a Jira issue key or URL by loading full context, walking the ancestor chain, researching the repo, branching, transitioning to In Progress, and implementing the accepted scope.</p>
+          <ul>
+            <li>Walks parents upward instead of assuming the chain stops at Epic.</li>
+            <li>Pulls comments in the same call and resolves doc links by host.</li>
+            <li>Transitions by status category, naming which transition it picked.</li>
+          </ul>
+          <footer>
+            <span class="path">jira-start-work/SKILL.md</span>
+            <a class="open-link" href="./jira-start-work/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill" id="create-jira-issue" data-tags="jira planning issue create product requirements issuetype">
+          <header>
+            <h3>Create Jira Issue</h3>
+            <span class="tag">jira</span>
+          </header>
+          <p>Turns a rough product, bug, or planning prompt into real Jira issue records, delegating research and structure to Issue Shaping.</p>
+          <ul>
+            <li>Selects issue types by hierarchy level rather than hardcoded names.</li>
+            <li>Checks required fields before creating, not after a rejection.</li>
+            <li>Sets parents and issue links as separate, explicit relationships.</li>
+          </ul>
+          <footer>
+            <span class="path">create-jira-issue/SKILL.md</span>
+            <a class="open-link" href="./create-jira-issue/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill" id="jira" data-tags="jira mcp issue project atlassian jql transition oauth">
+          <header>
+            <h3>Jira</h3>
+            <span class="tag">mcp</span>
+          </header>
+          <p>General Jira MCP workflow for reading, creating, updating, transitioning, and searching issues through an Atlassian server.</p>
+          <ul>
+            <li>Documents connection setup and cloudId resolution by agent surface.</li>
+            <li>Covers transitions, hierarchy levels, ADF, account ids, and JQL.</li>
+            <li>Names the traps: cancelled statuses read as done, renamed issue types.</li>
+          </ul>
+          <footer>
+            <span class="path">jira/SKILL.md</span>
+            <a class="open-link" href="./jira/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill wide" id="jira-project-autopilot" data-tags="jira project autopilot issues pr merge queue epic sprint jql">
+          <header>
+            <h3>Jira Project Autopilot</h3>
+            <span class="tag">jira</span>
+          </header>
+          <p>Autonomously works through a Jira project, epic, sprint, fix version, or JQL scope in rank and priority order until done or human action is needed.</p>
+          <ul>
+            <li>Accepts any Jira scope, since Jira has no single project-milestone concept.</li>
+            <li>Orders by backlog Rank, the closest native equivalent to milestones.</li>
+            <li>Delegates per-issue delivery to Autonomous Issue Loop.</li>
+            <li>Refuses to pick a Done transition by status category alone.</li>
+          </ul>
+          <footer>
+            <span class="path">jira-project-autopilot/SKILL.md</span>
+            <a class="open-link" href="./jira-project-autopilot/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill wide" id="issue-work-preflight" data-tags="shared preflight depth gate invariants queries pagination error handling rollback reviewer risk">
+          <header>
+            <h3>Issue Work Preflight</h3>
+            <span class="tag">shared</span>
+          </header>
+          <p>Tracker-agnostic depth gate between research and implementation: invariants, data-access semantics, failure handling, and reviewer risk, ending in a go or ask decision.</p>
+          <ul>
+            <li>Plans production-safe queries, pagination, error handling, and compensation.</li>
+            <li>Maps every acceptance criterion to at least one validation step.</li>
+            <li>Owns the shared preflight output template.</li>
+            <li>Used by both Linear Start Work and Jira Start Work.</li>
+          </ul>
+          <footer>
+            <span class="path">issue-work-preflight/SKILL.md</span>
+            <a class="open-link" href="./issue-work-preflight/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill" id="issue-shaping" data-tags="shared planning issue draft research duplicates structure requirements">
+          <header>
+            <h3>Issue Shaping</h3>
+            <span class="tag">shared</span>
+          </header>
+          <p>Tracker-agnostic research and drafting for a new issue: repo research, duplicate detection, single-versus-parent structure, and a body with testable acceptance criteria.</p>
+          <ul>
+            <li>Preserves concrete product constraints and source wording.</li>
+            <li>Chooses single issue versus parent and children deliberately.</li>
+            <li>Hands structure and body back for the tracker-specific create.</li>
+          </ul>
+          <footer>
+            <span class="path">issue-shaping/SKILL.md</span>
+            <a class="open-link" href="./issue-shaping/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill" id="linked-doc-resolution" data-tags="shared docs confluence notion sharepoint host routing context links">
+          <header>
+            <h3>Linked Doc Resolution</h3>
+            <span class="tag">shared</span>
+          </header>
+          <p>Resolves documentation links found in issues by routing each URL to whichever connected tool can actually reach that host.</p>
+          <ul>
+            <li>Verifies the returned page came from the host that was requested.</li>
+            <li>Keeps cloud tooling from passing off the wrong instance as yours.</li>
+            <li>Records unreachable links as blockers instead of guessing contents.</li>
+          </ul>
+          <footer>
+            <span class="path">linked-doc-resolution/SKILL.md</span>
+            <a class="open-link" href="./linked-doc-resolution/SKILL.md">Open</a>
+          </footer>
+        </article>
+
+        <article class="skill wide" id="autonomous-issue-loop" data-tags="shared autopilot worktree tests validation pr merge ci self review">
+          <header>
+            <h3>Autonomous Issue Loop</h3>
+            <span class="tag">shared</span>
+          </header>
+          <p>Tracker-agnostic delivery engine for one issue: worktree, platform detection, implementation with real tests, validation, commit, self-review, PR, and merge with bounded CI retries.</p>
+          <ul>
+            <li>Stops for API keys, OAuth apps, DNS, purchases, or manual setup.</li>
+            <li>Detects and sets up test, type, lint, and format tooling per platform.</li>
+            <li>Hands status updates back to the calling autopilot skill.</li>
+            <li>Used by both Linear Project Autopilot and Jira Project Autopilot.</li>
+          </ul>
+          <footer>
+            <span class="path">autonomous-issue-loop/SKILL.md</span>
+            <a class="open-link" href="./autonomous-issue-loop/SKILL.md">Open</a>
           </footer>
         </article>
 
@@ -967,7 +1108,7 @@
       </div>
 
       <div class="empty" id="emptyState">
-        No skills match this search. Try a workflow noun such as Linear, PR, commit, review, branch, or sync.
+        No skills match this search. Try a workflow noun such as Linear, Jira, PR, commit, review, branch, or sync.
       </div>
     </section>
 
@@ -982,7 +1123,7 @@
       <div class="resources">
         <h2>Local resources</h2>
         <ul class="resource-list">
-          <li><a href="./sync-skills.sh"><code>script</code><span>Global per-agent-tool installer for Claude Code, Codex CLI, Gemini CLI, and OpenCode.</span></a></li>
+          <li><a href="./sync-skills.sh"><code>script</code><span>Interactive, dependency-aware installer for Claude Code, Codex CLI, Gemini CLI, and OpenCode.</span></a></li>
           <li><a href="./skill-sync/scripts/skill-sync.sh"><code>script</code><span>Optional project-local skill copier, updater, harvester, remover, and status checker.</span></a></li>
           <li><a href="./gh-pr-comment-audit/scripts/review-pr-comments.sh"><code>script</code><span>GitHub review-thread fetch and audit helper.</span></a></li>
           <li><a href="./git-add-commit-push/scripts/git-add-commit-push.sh"><code>script</code><span>Zero-input add, commit, and push flow.</span></a></li>
@@ -993,9 +1134,18 @@
         <div class="script-note">
           <h3>Two sync paths</h3>
           <p>
-            The default path is global per agent tool: <code>agent-skills/sync-skills.sh</code> links every skill in this
-            directory into <code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.gemini/skills</code>.
-            It also removes stale symlinks that point back to removed skills in this repo.
+            Skills declare what they need in <code>SKILL.md</code> frontmatter under <code>requires:</code>. Selecting a
+            skill auto-selects its requirements transitively; those show as <code>[+]</code> with a note naming what pulled
+            them in, and stay installed for as long as something selected needs them.
+          </p>
+          <p>
+            The default path is global per agent tool. Running <code>agent-skills/sync-skills.sh</code> with no arguments
+            opens a full-screen picker: it reads the symlinks already in <code>~/.claude/skills</code>,
+            <code>~/.codex/skills</code>, <code>~/.gemini/skills</code>, and OpenCode's skills directory, shows what is
+            installed, and lets you move with the arrow keys and toggle with space. Saving makes the selection the
+            desired state, so deselecting a skill removes its symlinks. Broken links and links to removed skills are
+            cleaned up; symlinks from other sources are left alone. Without a usable terminal it falls back to a
+            numbered prompt, and color honors <code>NO_COLOR</code>.
           </p>
           <p>
             The nested <code>agent-skills/skill-sync/scripts/skill-sync.sh</code> script is the project-local option. Use
@@ -1003,7 +1153,12 @@
             with project-relative agent symlinks and a manifest recording the source commit.
           </p>
           <div class="command-grid" aria-label="skill-sync command reference">
-            <div><code>./sync-skills.sh</code><span>Install or refresh all private skills globally for Claude, Codex, Gemini, and installed OpenCode.</span></div>
+            <div><code>./sync-skills.sh</code><span>Open the interactive picker seeded with whatever is currently installed.</span></div>
+          <div><code>up/down</code> <code>space</code><span>Move the cursor and select or deselect the highlighted skill.</span></div>
+          <div><code>enter</code> / <code>q</code><span>Save and apply the selection, or quit without changing anything.</span></div>
+          <div><code>--status</code><span>Print the install state table and exit without changing anything.</span></div>
+          <div><code>--all</code> / <code>--none</code><span>Install every skill, or remove every skill this repo manages.</span></div>
+          <div><code>--only &lt;skill&gt;...</code><span>Install exactly these skills plus everything they require, non-interactively.</span></div>
             <div><code>install &lt;skill&gt;</code><span>Project option: copy one private skill into the current project and create project-local agent symlinks.</span></div>
             <div><code>status</code><span>Compare installed skills against the private repo and report local or upstream drift.</span></div>
             <div><code>update &lt;skill&gt;</code><span>Replace the project copy with the newer private-repo version and update the manifest commit.</span></div>

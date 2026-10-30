@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jira Start Work"
+  short_description: "Start and implement a Jira issue"
+  default_prompt: "Use $jira-start-work to start work from a Jira issue link or key: load full context including the ancestor chain, research the repo, create and push a branch when appropriate, transition the issue to In Progress, then implement and validate it unless genuinely blocked."

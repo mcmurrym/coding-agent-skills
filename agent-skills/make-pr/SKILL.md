@@ -1,6 +1,9 @@
 ---
 name: make-pr
 description: Create GitHub pull requests from the current branch, including commit/push flow when there are uncommitted changes, a concise branch summary for the PR description, and a Codex HTML follow-up button for auditing PR review comments when inline visualizations are available. Use when the user asks to make a PR, open a PR, or draft a PR for the current branch.
+requires:
+  - gh-pr-comment-audit
+  - git-add-commit-push
 ---
 
 # Make PR

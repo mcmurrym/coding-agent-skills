@@ -1,0 +1,12 @@
+interface:
+  display_name: "Jira"
+  short_description: "Manage Jira issues and projects"
+  default_prompt: "Use $jira to triage or update the relevant Jira issues for this task, with clear next actions."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "atlassian"
+      description: "Atlassian MCP server (Jira)"
+      transport: "streamable_http"
+      url: "https://mcp.atlassian.com/v1/mcp"

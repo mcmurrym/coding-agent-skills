@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Work Preflight"
+  short_description: "Depth gate before implementing a tracked issue"
+  default_prompt: "Use $issue-work-preflight to run the invariant, data-access, failure-handling, and reviewer-risk gate for this issue, then emit the preflight block with a go or ask decision."

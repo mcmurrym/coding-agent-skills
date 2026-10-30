@@ -1,0 +1,4 @@
+interface:
+  display_name: "Linked Doc Resolution"
+  short_description: "Resolve doc links by host, not by assumed server"
+  default_prompt: "Use $linked-doc-resolution to fetch the documentation linked from this issue, routing each URL by hostname and reporting anything unreachable as an explicit gap."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jira Project Autopilot"
+  short_description: "Autonomously work through a Jira project, epic, or sprint"
+  default_prompt: "Use $jira-project-autopilot to work through this Jira scope in rank and priority order until completion or a human-action blocker."

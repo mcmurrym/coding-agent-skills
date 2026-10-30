@@ -1,6 +1,8 @@
 ---
 name: kit-and-kaboodle
 description: "End-to-end delivery flow for a Linear issue: from kickoff through implementation, Playwright browser verification, Codex code review with cyclomatic complexity gating, to PR creation with attached screen recordings."
+requires:
+  - linear-start-work
 ---
 
 # Kit And Kaboodle
