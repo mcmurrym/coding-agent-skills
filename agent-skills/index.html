@@ -1123,7 +1123,7 @@
       <div class="resources">
         <h2>Local resources</h2>
         <ul class="resource-list">
-          <li><a href="./sync-skills.sh"><code>script</code><span>Interactive, dependency-aware installer for Claude Code, Codex CLI, Gemini CLI, and OpenCode.</span></a></li>
+          <li><a href="./sync-skills.sh"><code>script</code><span>Interactive, dependency-aware installer for Claude Code, Codex desktop and CLI, Gemini CLI, and OpenCode.</span></a></li>
           <li><a href="./skill-sync/scripts/skill-sync.sh"><code>script</code><span>Optional project-local skill copier, updater, harvester, remover, and status checker.</span></a></li>
           <li><a href="./gh-pr-comment-audit/scripts/review-pr-comments.sh"><code>script</code><span>GitHub review-thread fetch and audit helper.</span></a></li>
           <li><a href="./git-add-commit-push/scripts/git-add-commit-push.sh"><code>script</code><span>Zero-input add, commit, and push flow.</span></a></li>
@@ -1139,13 +1139,17 @@
             them in, and stay installed for as long as something selected needs them.
           </p>
           <p>
-            The default path is global per agent tool. Running <code>agent-skills/sync-skills.sh</code> with no arguments
-            opens a full-screen picker: it reads the symlinks already in <code>~/.claude/skills</code>,
-            <code>~/.codex/skills</code>, <code>~/.gemini/skills</code>, and OpenCode's skills directory, shows what is
-            installed, and lets you move with the arrow keys and toggle with space. Saving makes the selection the
-            desired state, so deselecting a skill removes its symlinks. Broken links and links to removed skills are
-            cleaned up; symlinks from other sources are left alone. Without a usable terminal it falls back to a
-            numbered prompt, and color honors <code>NO_COLOR</code>.
+            Run <code>agent-skills/sync-skills.sh</code> to open the picker for personal skills. It reads the repo's
+            symlinks in <code>~/.claude/skills</code>, <code>~/.agents/skills</code>, <code>~/.gemini/skills</code>,
+            and OpenCode's skills directory. Move with the arrow keys, toggle with space, and save with Enter.
+            Saving adds selected skills and cleans up this repo's broken links and links to deselected skills.
+            Without a usable terminal the picker falls back to a numbered prompt, and color honors <code>NO_COLOR</code>.
+          </p>
+          <p>
+            Codex desktop and CLI use <code>~/.agents/skills</code>. Repo-managed links in the legacy
+            <code>~/.codex/skills</code> folder still seed the picker. Saving installs selected skills at the new
+            location before removing their legacy links. If an existing entry occupies the new path, the script
+            keeps that entry and the selected skill's legacy link.
           </p>
           <p>
             The nested <code>agent-skills/skill-sync/scripts/skill-sync.sh</code> script is the project-local option. Use

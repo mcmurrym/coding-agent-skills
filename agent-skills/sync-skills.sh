@@ -3,11 +3,14 @@
 #
 # Targets:
 #   Claude Code:  ~/.claude/skills/              (created if missing)
-#   Codex CLI:    ~/.codex/skills/               (only if already present)
+#   Codex:        ~/.agents/skills/              (created if missing)
 #   Gemini CLI:   ~/.gemini/skills/              (only if already present)
 #   OpenCode:     ~/.config/opencode/skills/     (only if OpenCode is installed)
 #
 # Each skill is installed as a per-skill symlink back into this directory.
+# Existing repo-managed links in ~/.codex/skills seed the selection. Saving
+# migrates those links and removes links to deselected skills.
+#
 # Dependencies are declared per skill in SKILL.md frontmatter:
 #
 #   requires:
@@ -39,6 +42,8 @@
 set -euo pipefail
 
 SHARED_DIR="$(cd "$(dirname "$0")" && pwd)"
+CODEX_SKILLS_DIR="$HOME/.agents/skills"
+LEGACY_CODEX_SKILLS_DIR="$HOME/.codex/skills"
 OPENCODE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 
 TAB="$(printf '\t')"
@@ -71,27 +76,9 @@ setup_colors() {
 TARGET_NAMES=()
 TARGET_PATHS=()
 
-# Set to 1 by read-only commands so discovery never writes to disk.
-READ_ONLY=0
-
 add_target() { # name path create_if_missing
   local name="$1" path="$2" create="$3"
-  if [ -L "$path" ]; then
-    # Legacy whole-directory symlink from an older version of this script.
-    if [ "$READ_ONLY" -eq 1 ]; then
-      echo "$name: legacy whole-directory symlink (will be replaced on save)"
-      return 0
-    fi
-    echo "$name: replacing whole-directory symlink with per-skill symlinks"
-    rm "$path"
-  fi
-  if [ ! -d "$path" ]; then
-    if [ "$create" = "yes" ] && [ "$READ_ONLY" -eq 0 ]; then
-      mkdir -p "$path"
-    else
-      return 0
-    fi
-  fi
+  [ -d "$path" ] || [ "$create" = "yes" ] || return 0
   TARGET_NAMES+=("$name")
   TARGET_PATHS+=("$path")
 }
@@ -100,7 +87,7 @@ discover_targets() {
   TARGET_NAMES=()
   TARGET_PATHS=()
   add_target "Claude Code" "$HOME/.claude/skills" yes
-  add_target "Codex CLI"   "$HOME/.codex/skills"  no
+  add_target "Codex"       "$CODEX_SKILLS_DIR"     yes
   add_target "Gemini CLI"  "$HOME/.gemini/skills" no
   if [ -d "$OPENCODE_CONFIG_DIR" ]; then
     add_target "OpenCode" "$OPENCODE_CONFIG_DIR/skills" yes
@@ -232,11 +219,19 @@ link_points_here() { # link
   case "$target" in "$SHARED_DIR"/*) return 0 ;; *) return 1 ;; esac
 }
 
+legacy_codex_link() { # skill
+  # An aliased legacy directory can expose the new links through the old path.
+  [ ! -L "$LEGACY_CODEX_SKILLS_DIR" ] &&
+    [ ! "$LEGACY_CODEX_SKILLS_DIR" -ef "$CODEX_SKILLS_DIR" ] &&
+    link_points_here "$LEGACY_CODEX_SKILLS_DIR/$1"
+}
+
 installed_count() { # skill -> number of targets where it is linked
-  local skill="$1" i n=0
-  i=0
+  local skill="$1" i=0 n=0 target
   while [ "$i" -lt "${#TARGET_PATHS[@]}" ]; do
-    if link_points_here "${TARGET_PATHS[$i]}/$skill"; then
+    target="${TARGET_PATHS[$i]}"
+    if [ -f "$target/$skill/SKILL.md" ] &&
+      { link_points_here "$target/$skill" || [ "$target" -ef "$SHARED_DIR" ]; }; then
       n=$((n + 1))
     fi
     i=$((i + 1))
@@ -262,7 +257,8 @@ seed_from_installed() {
   EXPLICIT=" "
   while IFS= read -r skill; do
     [ -n "$skill" ] || continue
-    if [ "$(installed_count "$skill")" -gt 0 ]; then
+    if [ "$(installed_count "$skill")" -gt 0 ] ||
+      { [ -f "$LEGACY_CODEX_SKILLS_DIR/$skill/SKILL.md" ] && legacy_codex_link "$skill"; }; then
       EXPLICIT="$(set_add "$EXPLICIT" "$skill")"
     fi
   done <<EOF
@@ -316,6 +312,10 @@ row_line() { # index skill cursor(0|1)
   else
     mark="[ ]"; mark_color="$C_DIM"
     note=""
+  fi
+
+  if legacy_codex_link "$skill"; then
+    note="${note:+$note, }legacy Codex link"
   fi
 
   state="$(state_label "$skill")"
@@ -385,20 +385,25 @@ apply() {
     added=0
     removed=0
 
-    # Remove broken links, and links to skills that are no longer wanted.
+    if [ -L "$target" ] && [ "$target" -ef "$SHARED_DIR" ]; then
+      echo "$name: replacing whole-directory symlink with per-skill symlinks"
+      rm "$target"
+    fi
+    mkdir -p "$target"
+
+    # Remove this repo's broken links and links to skills that are no longer wanted.
     for link in "$target"/*; do
-      [ -L "$link" ] || continue
+      link_points_here "$link" || continue
       skill="$(basename "$link")"
-      if [ ! -e "$link" ]; then
+      if [ ! -f "$link/SKILL.md" ]; then
         rm "$link"
         echo "  $name: removed broken link $skill"
         removed=$((removed + 1))
-      elif link_points_here "$link" && ! set_has "$wanted" "$skill"; then
+      elif ! set_has "$wanted" "$skill"; then
         rm "$link"
         echo "  $name: removed $skill"
         removed=$((removed + 1))
       fi
-      # Links from other sources are left untouched.
     done
 
     # Add anything wanted that is not linked yet.
@@ -409,6 +414,8 @@ apply() {
         ln -s "$SHARED_DIR/$skill" "$link"
         echo "  $name: linked $skill"
         added=$((added + 1))
+      elif ! link_points_here "$link"; then
+        echo "  $name: skipped $skill because $link already exists" >&2
       fi
     done
 
@@ -420,6 +427,19 @@ apply() {
     total_added=$((total_added + added))
     total_removed=$((total_removed + removed))
     i=$((i + 1))
+  done
+
+  for link in "$LEGACY_CODEX_SKILLS_DIR"/*; do
+    skill="${link##*/}"
+    legacy_codex_link "$skill" || continue
+    if [ -f "$link/SKILL.md" ] && set_has "$wanted" "$skill" &&
+      ! link_points_here "$CODEX_SKILLS_DIR/$skill"; then
+      # Keep a usable legacy install if the new path was occupied.
+      continue
+    fi
+    rm "$link"
+    echo "  Codex: removed legacy link $skill"
+    total_removed=$((total_removed + 1))
   done
 
   echo ""
@@ -658,13 +678,10 @@ interactive() {
 # ------------------------------------------------------------------- main ---
 
 usage() {
-  sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,/^$/p' "$0" | sed -e '/^$/d' -e 's/^# \{0,1\}//'
 }
 
 main() {
-  case "${1:-}" in
-    --status|--help|-h) READ_ONLY=1 ;;
-  esac
   setup_colors
   discover_targets
   discover_skills
